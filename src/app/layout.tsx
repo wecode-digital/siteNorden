@@ -22,6 +22,10 @@ export const metadata: Metadata = {
       { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
     ],
   },
+  // Google Search Console — gera <meta name="google-site-verification" ...>.
+  verification: {
+    google: "9fPa8uXv9pfAlQXt-Md2iUfZV5e71Tetk8TIV1gBcG8",
+  },
 };
 
 export default function RootLayout({
