@@ -9,6 +9,7 @@ import { localizedHref } from "@/i18n/routing";
 import styles from "./CasesShowcase.module.scss";
 import { rethinkSans } from "@/lib/fonts";
 import type { CaseSummary, CasesShowcaseProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const DEFAULT_MORE = { pt: "Ver mais cases", en: "See more cases", es: "Ver más casos" };
 
@@ -34,7 +35,7 @@ function Card({ item }: { item: CaseSummary }) {
         <div className={styles.cardContent}>
           {item.logo && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.logo} alt="" className={styles.cardLogo} />
+            <img src={item.logo} alt={item.client ? `Logo ${item.client}` : ""} className={styles.cardLogo} loading="lazy" />
           )}
           <h3 className={`${styles.cardTitle}`}>
             <AnimatedText value={item.title} className={styles.cardTitleText} />
@@ -53,7 +54,7 @@ function Card({ item }: { item: CaseSummary }) {
       {item.image && (
         <div className={styles.cardImage}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.image} alt="" />
+          <img src={item.image} alt="" loading="lazy" />
         </div>
       )}
     </>
@@ -66,7 +67,8 @@ export function CasesShowcase({
   moreLabel,
   moreUrl,
   showMore = true,
-}: CasesShowcaseProps) {
+  titleAs: TitleTag = "h2",
+}: CasesShowcaseProps & TitleLevelProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -107,9 +109,9 @@ export function CasesShowcase({
       className={`${styles.cases} ${visible ? styles.visible : ""}`}
     >
       {title && (
-        <h2 className={`${styles.title} ${rethinkSans.className}`}>
+        <TitleTag className={`${styles.title} ${rethinkSans.className}`}>
           <AnimatedText value={title} />
-        </h2>
+        </TitleTag>
       )}
 
       {/* Desktop: 3 cards por linha (33%); no hover, o card vai a 50% e os

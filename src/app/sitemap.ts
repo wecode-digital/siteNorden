@@ -1,12 +1,22 @@
 import type { MetadataRoute } from "next";
-import { getAllKnownPaths } from "@/lib/cms";
-import { SITE_URL } from "@/lib/seo";
+import { LOCALES } from "@/i18n/config";
+import { getAllBasePaths } from "@/lib/cms";
+import { languageAlternates, localizedUrl } from "@/lib/seo";
 
+/**
+ * Sitemap com as 3 versões de cada página e os alternates hreflang
+ * (`xhtml:link`), para o Google ligar pt/en/es entre si.
+ *
+ * Sem `lastModified`: o CMS não expõe a data de atualização de cada documento,
+ * e uma data falsa (sempre "agora") faz o Google ignorar o campo.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = await getAllKnownPaths();
+  const paths = await getAllBasePaths();
 
-  return paths.map((path) => ({
-    url: `${SITE_URL}${path}`,
-    lastModified: new Date(),
-  }));
+  return paths.flatMap((path) =>
+    LOCALES.map((locale) => ({
+      url: localizedUrl(path, locale),
+      alternates: { languages: languageAlternates(path) },
+    }))
+  );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { getPrivacyPolicy } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, resolveSeoText } from "@/lib/seo";
 import PrivacyPolicy from "@/sections/PrivacyPolicy/PrivacyPolicy";
 
 /**
@@ -16,13 +16,10 @@ type Params = { params: Promise<{ locale: Locale }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
   const found = await getPrivacyPolicy();
-  if (!found?.seo) return {};
-  return buildMetadata({
-    title: found.seo.title,
-    description: found.seo.description,
-    path: `/${locale}/privacy-policy`,
-    canonical: found.seo.canonical,
-  });
+  if (!found) return {};
+  const { title, description } = resolveSeoText(found.seo, locale);
+  // Caminho real da rota (antes apontava para /privacy-policy, que dá 404).
+  return buildMetadata({ title, description, locale, path: "/politica-privacidade" });
 }
 
 export default async function PrivacyPolicyPage() {

@@ -99,9 +99,12 @@ function HeroMedia({
         className={className}
         src={url}
         alt={alt || ""}
+        // Proporção já reservada pelo CSS (.media aspect-ratio) — sem estilo
+        // inline aqui, senão o espaço some até a imagem carregar (CLS).
+        fetchPriority="high"
+        decoding="async"
         onLoad={onReady}
         onError={onFail}
-        style={{aspectRatio: "unset !important"}}
       />
     );
   }
@@ -152,6 +155,31 @@ const VideoHero = ({
 
   // Poster (fallback) só aparece enquanto o vídeo não carregou ou se não houver vídeo.
   const showPoster = Boolean(poster) && (!hasVideo || !mediaReady);
+
+  // Desktop e mobile são imagens: um único <picture> — o navegador baixa só a
+  // do breakpoint atual (com dois <img> escondidos por CSS, baixava as duas).
+  const bothImages =
+    hasMobile && Boolean(resolvedDesktopUrl) && IMAGE_RE.test(resolvedDesktopUrl!) && IMAGE_RE.test(mobileUrl!);
+
+  if (bothImages) {
+    return (
+      <section className={styles.videoHero}>
+        <picture>
+          <source media="(min-width: 769px)" srcSet={resolvedDesktopUrl} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className={styles.media}
+            src={mobileUrl}
+            alt={altText}
+            fetchPriority="high"
+            decoding="async"
+            onLoad={() => setMediaReady(true)}
+            onError={() => setMediaReady(false)}
+          />
+        </picture>
+      </section>
+    );
+  }
 
   return (
     <section

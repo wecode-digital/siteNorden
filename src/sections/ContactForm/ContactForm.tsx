@@ -4,6 +4,7 @@ import { Marquee } from "@/components/Footer/Marquee";
 import { NewsletterForm } from "@/components/Footer/NewsletterForm";
 import styles from "./ContactForm.module.scss";
 import type { ContactFormProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const DEFAULT_MARQUEE = {
   pt: "Pronto para evoluir?",
@@ -20,11 +21,11 @@ const DEFAULT_MARQUEE = {
  * páginas que já exibem o Footer padrão — geraria formulário/marquee
  * duplicados e dois elementos com id="contato" na mesma página.
  */
-export function ContactForm({ marqueePhrase, form }: ContactFormProps) {
+export function ContactForm({ marqueePhrase, form, titleAs = "h2" }: ContactFormProps & TitleLevelProps) {
   return (
     <section className={styles.contactForm}>
       <Marquee phrase={marqueePhrase ?? DEFAULT_MARQUEE} />
-      <NewsletterForm form={form} />
+      <NewsletterForm form={form} titleAs={titleAs} />
     </section>
   );
 }

@@ -20,6 +20,13 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   es: "ES",
 };
 
+/** Código de idioma BCP 47 de cada locale (`<html lang>`, hreflang). */
+export const HREFLANG: Record<Locale, string> = {
+  pt: "pt-BR",
+  en: "en",
+  es: "es",
+};
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }

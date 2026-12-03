@@ -6,6 +6,7 @@ import { useCarousel } from "@/components/Carousel/useCarousel";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./Trajectory.module.scss";
 import type { TrajectoryItem, TrajectoryProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const ITEMS_PER_PAGE_DESKTOP = 4;
 
@@ -80,14 +81,14 @@ function TrajectoryTimeline({ items }: { items: TrajectoryItem[] }) {
   );
 }
 
-export function Trajectory({ title, description, items = [] }: TrajectoryProps) {
+export function Trajectory({ titleAs = "h2", title, description, items = [] }: TrajectoryProps & TitleLevelProps) {
   if (!title && items.length === 0) return null;
 
   return (
     <section className={styles.trajectory}>
       <div className={styles.head}>
         {title && (
-          <AnimatedText as="h2" className={`${styles.title} ${rethinkSans.className}`} value={title} />
+          <AnimatedText as={titleAs} className={`${styles.title} ${rethinkSans.className}`} value={title} />
         )}
         {description && (
           <p className={styles.description}>

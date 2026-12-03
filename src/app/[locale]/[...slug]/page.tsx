@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { enrichSections, getAllContent, getLandingPage } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { docSeo, enrichSections, getAllContent, getLandingPage } from "@/lib/cms";
+import { buildMetadata, resolveSeoText } from "@/lib/seo";
 import { SectionsRenderer } from "@/sections/SectionsRenderer";
 
 /**
@@ -18,12 +18,6 @@ type Params = { params: Promise<{ locale: Locale; slug: string[] }> };
 
 const toPath = (slug: string[]) => `/${slug.join("/")}`;
 
-interface LandingSeo {
-  title?: string;
-  description?: string;
-  canonical?: string;
-}
-
 /** Pré-renderiza (SSG) todas as landing pages publicadas com slug válido. */
 export async function generateStaticParams() {
   const docs = await getAllContent("landingPage");
@@ -38,14 +32,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, slug } = await params;
   const doc = await getLandingPage(toPath(slug));
-  const seo = (doc?.settings as { seo?: LandingSeo } | undefined)?.seo;
-  if (!seo) return {};
-  return buildMetadata({
-    title: seo.title,
-    description: seo.description,
-    path: `/${locale}${toPath(slug)}`,
-    canonical: seo.canonical,
-  });
+  if (!doc) return {};
+  const { title, description } = resolveSeoText(docSeo(doc), locale);
+  return buildMetadata({ title, description, locale, path: toPath(slug) });
 }
 
 export default async function LandingPageRoute({ params }: Params) {

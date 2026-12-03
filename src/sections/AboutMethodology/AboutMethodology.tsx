@@ -4,14 +4,15 @@ import AnimatedText from "@/components/AnimatedText/AnimatedText";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./AboutMethodology.module.scss";
 import type { AboutMethodologyProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
-export function AboutMethodology({ title, cards = [] }: AboutMethodologyProps) {
+export function AboutMethodology({ titleAs = "h2", title, cards = [] }: AboutMethodologyProps & TitleLevelProps) {
   if (!title && cards.length === 0) return null;
 
   return (
     <section className={styles.methodology}>
       {title && (
-        <AnimatedText as="h2" className={`${styles.title} ${rethinkSans.className}`} value={title} />
+        <AnimatedText as={titleAs} className={`${styles.title} ${rethinkSans.className}`} value={title} />
       )}
 
       {cards.length > 0 && (

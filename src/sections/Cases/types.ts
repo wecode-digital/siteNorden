@@ -12,6 +12,8 @@ export interface CaseSummary {
   /** Slug/caminho do case (settings.seo.slug), ex.: "/cases/luz-da-lua". */
   slug?: string;
   logo?: string;
+  /** Nome do cliente (usado no alt do logo). */
+  client?: string;
   title?: LocalizedText;
   tags?: CaseTag[];
   /** Foto do card: derivada da 1ª imagem da galeria (mosaico), não é campo próprio. */

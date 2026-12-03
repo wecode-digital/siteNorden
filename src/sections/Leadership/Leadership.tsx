@@ -6,6 +6,7 @@ import { useCarousel } from "@/components/Carousel/useCarousel";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./Leadership.module.scss";
 import type { LeadershipPerson, LeadershipProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const PEOPLE_PER_PAGE_DESKTOP = 5;
 // Acima disso a linha estática vira slider (layout padrão de carrossel do site).
@@ -28,16 +29,16 @@ function PersonCard({
         <div className={styles.photoWrap}>
           {samePhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className={styles.photo} src={mobileSrc} alt="" />
+            <img className={styles.photo} src={mobileSrc} alt={person.name || ""} loading="lazy" />
           ) : (
             <>
               {mobileSrc && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className={`${styles.photo} ${styles.mobileOnly}`} src={mobileSrc} alt="" />
+                <img className={`${styles.photo} ${styles.mobileOnly}`} src={mobileSrc} alt={person.name || ""} loading="lazy" />
               )}
               {desktopSrc && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className={`${styles.photo} ${styles.desktopOnly}`} src={desktopSrc} alt="" />
+                <img className={`${styles.photo} ${styles.desktopOnly}`} src={desktopSrc} alt={person.name || ""} loading="lazy" />
               )}
             </>
           )}
@@ -92,14 +93,14 @@ function LeadershipGrid({ people }: { people: LeadershipPerson[] }) {
   );
 }
 
-export function Leadership({ title, description, people = [] }: LeadershipProps) {
+export function Leadership({ titleAs = "h2", title, description, people = [] }: LeadershipProps & TitleLevelProps) {
   if (!title && people.length === 0) return null;
 
   return (
     <section className={styles.leadership}>
       <div className={styles.head}>
         {title && (
-          <AnimatedText as="h2" className={`${styles.title} ${rethinkSans.className}`} value={title} />
+          <AnimatedText as={titleAs} className={`${styles.title} ${rethinkSans.className}`} value={title} />
         )}
         {description && (
           <p className={styles.description}>

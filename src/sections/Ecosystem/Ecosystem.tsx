@@ -9,6 +9,7 @@ import { localizedHref } from "@/i18n/routing";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./Ecosystem.module.scss";
 import type { EcosystemProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 /** Número da categoria, ex.: [01], [02] — automático pela posição. */
 const badge = (n: number) => `[${String(n).padStart(2, "0")}]`;
@@ -19,8 +20,9 @@ export function Ecosystem({
   categories = [],
   ctaLabel,
   ctaUrl,
-  active
-}: EcosystemProps) {
+  active,
+  titleAs = "h2",
+}: EcosystemProps & TitleLevelProps) {
   // Revela a seção quando ela aparece "pela metade" (o topo cruza o meio da
   // tela). One-shot. As tags surgem da esquerda para a direita, uma por vez
   // (delay por --tag-delay).
@@ -45,7 +47,7 @@ export function Ecosystem({
     >
       <div className={styles.head}>
         {title && (
-          <AnimatedText as="h2" className={`${styles.title} ${rethinkSans.className}`} value={title} />
+          <AnimatedText as={titleAs} className={`${styles.title} ${rethinkSans.className}`} value={title} />
         )}
         {description && (
           <p className={styles.description}>

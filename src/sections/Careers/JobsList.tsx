@@ -5,6 +5,8 @@ import { draftToHtml } from "@/lib/draftToHtml";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./JobsList.module.scss";
 import type { JobContent, JobsListProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
+import { pushDataLayerEvent } from "@/lib/analytics";
 
 type Filter = "open" | "all";
 
@@ -60,6 +62,7 @@ function ApplicationForm({ jobTitle }: { jobTitle?: string }) {
         const data = await res.json().catch(() => ({}));
         throw new Error((data as { message?: string })?.message || "Erro ao enviar candidatura.");
       }
+      pushDataLayerEvent({ event: "job_application", job_title: jobTitle });
       setStatus("success");
       form.reset();
     } catch (err) {
@@ -176,7 +179,7 @@ function JobCard({ job, expanded, onToggle }: JobCardProps) {
   );
 }
 
-export function JobsList({ title, jobs = [] }: JobsListProps) {
+export function JobsList({ title, jobs = [], titleAs: TitleTag = "h2" }: JobsListProps & TitleLevelProps) {
   const [filter, setFilter] = useState<Filter>("open");
   // Só uma vaga com conteúdo aberto por vez (evita poluir a tela com vários
   // formulários/descrições abertos ao mesmo tempo) — guardado aqui, não em
@@ -194,7 +197,7 @@ export function JobsList({ title, jobs = [] }: JobsListProps) {
   return (
     <section className={styles.jobsList}>
       <div className={styles.listHead}>
-        {title && <h2 className={`${styles.title} ${rethinkSans.className}`}>{title}</h2>}
+        {title && <TitleTag className={`${styles.title} ${rethinkSans.className}`}>{title}</TitleTag>}
         <div className={styles.filterRow}>
           <button
             type="button"

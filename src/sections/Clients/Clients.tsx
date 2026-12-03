@@ -7,6 +7,7 @@ import { localizedHref } from "@/i18n/routing";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./Clients.module.scss";
 import type { ClientsProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const FADE_MS = 600;
 const CYCLE_MS = 2200;
@@ -23,7 +24,7 @@ type Slot = { index: number; visible: boolean };
  * coleção maior e vai **alternando os logos com fade in/out** (ref.: hikecc.com.br).
  * Título, logos e config vêm da section global "Clients" (injetada no SSR).
  */
-export function Clients({ config, showMore = true }: ClientsProps) {
+export function Clients({ config, showMore = true, titleAs: TitleTag = "h2" }: ClientsProps & TitleLevelProps) {
   const { t, locale } = useLocale();
   const pool = (config?.logos ?? []).filter((c) => c?.logo);
   const n = pool.length;
@@ -112,7 +113,7 @@ export function Clients({ config, showMore = true }: ClientsProps) {
 
   return (
     <section className={styles.clients}>
-      {title && <h2 className={`${styles.title} ${rethinkSans.className}`}>{title}</h2>}
+      {title && <TitleTag className={`${styles.title} ${rethinkSans.className}`}>{title}</TitleTag>}
 
       <div className={styles.grid}>
         {slots.map((slot, i) => {

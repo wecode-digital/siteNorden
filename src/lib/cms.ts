@@ -19,6 +19,7 @@ import { localizedHref } from "@/i18n/routing";
 import type { ClientsConfig } from "@/sections/Clients/types";
 import type { CaseContent, CaseSummary } from "@/sections/Cases/types";
 import type { PrivacyPolicyContent } from "@/sections/PrivacyPolicy/types";
+import type { CmsSeo, SeoTranslations } from "@/lib/seo";
 
 // --- Configuração (env-driven) ---
 const TENANT = process.env.VTEX_TENANT ?? "norden";
@@ -147,18 +148,21 @@ export async function getHomeSections(): Promise<CmsSection[]> {
   }
 }
 
-/** SEO (`settings.seo`) do content type `home`: title/description/canonical. */
-export interface PageSeo {
-  title?: string;
-  description?: string;
-  canonical?: string;
+/** SEO de um documento: `settings.seo` + traduções (`settings.seoTranslations`). */
+export type PageSeo = CmsSeo;
+
+/** Lê o SEO de um documento do CMS, já com as traduções (se cadastradas). */
+export function docSeo(doc: CmsDocument | undefined | null): PageSeo | undefined {
+  const settings = doc?.settings as { seo?: PageSeo; seoTranslations?: SeoTranslations } | undefined;
+  if (!settings?.seo && !settings?.seoTranslations) return undefined;
+  return { ...settings.seo, translations: settings.seoTranslations };
 }
 
 export async function getHomeSeo(): Promise<PageSeo | null> {
   try {
     const res = await client.getCMSPagesByContentType("home", { perPage: 1 });
     const doc = res?.data?.[0] as CmsDocument | undefined;
-    return (doc?.settings as { seo?: PageSeo } | undefined)?.seo ?? null;
+    return docSeo(doc) ?? null;
   } catch (error) {
     logCmsError("getHomeSeo()", error);
     return null;
@@ -172,6 +176,15 @@ export async function getHomeSeo(): Promise<PageSeo | null> {
  * já que o webhook do CMS é uma única URL fixa e não distingue content type).
  */
 export async function getAllKnownPaths(): Promise<string[]> {
+  const basePaths = await getAllBasePaths();
+  return LOCALES.flatMap((locale) => basePaths.map((path) => localizedHref(path, locale)));
+}
+
+/**
+ * Caminhos públicos SEM prefixo de idioma (`/`, `/cases`, `/sobre`...). Cada um
+ * existe nos 3 idiomas. Usado pelo sitemap (com hreflang por URL).
+ */
+export async function getAllBasePaths(): Promise<string[]> {
   const [cases, landingPages] = await Promise.all([
     getAllCases(),
     getAllContent("landingPage"),
@@ -182,9 +195,8 @@ export async function getAllKnownPaths(): Promise<string[]> {
     .map((doc) => (doc.settings as { seo?: { slug?: string } } | undefined)?.seo?.slug)
     .filter((slug): slug is string => Boolean(slug));
 
-  const basePaths = [...new Set(["/", "/cases", ...casePaths, ...landingPaths])];
-
-  return LOCALES.flatMap((locale) => basePaths.map((path) => localizedHref(path, locale)));
+  // /politica-privacidade tem rota própria (não é landing page) — entra fixo.
+  return [...new Set(["/", "/cases", ...casePaths, ...landingPaths, "/politica-privacidade"])];
 }
 
 /**
@@ -252,8 +264,7 @@ export async function getPrivacyPolicy(): Promise<{ content: PrivacyPolicyConten
     const doc = res?.data?.[0] as CmsDocument | undefined;
     if (!doc) return null;
     const section = doc.sections?.find((s) => s.name === "PrivacyPolicy");
-    const seo = (doc.settings as { seo?: PageSeo } | undefined)?.seo;
-    return { content: (section?.data as PrivacyPolicyContent) ?? {}, seo };
+    return { content: (section?.data as PrivacyPolicyContent) ?? {}, seo: docSeo(doc) };
   } catch (error) {
     logCmsError("getPrivacyPolicy()", error);
     return null;
@@ -291,6 +302,7 @@ function caseSummaryFromDoc(doc: CmsDocument): CaseSummary {
     slug,
     url: slug,
     logo: d.logo as string | undefined,
+    client: d.client as string | undefined,
     title: d.title as CaseSummary["title"],
     tags: d.tags as CaseSummary["tags"],
     image: cardImage,
@@ -309,7 +321,7 @@ function caseContentFromDoc(doc: CmsDocument): CaseContent {
  */
 export async function getCase(
   slug: string
-): Promise<{ content: CaseContent; seo?: { title?: string; description?: string; canonical?: string } } | null> {
+): Promise<{ content: CaseContent; seo?: PageSeo } | null> {
   try {
     const res = await client.getCMSPagesByContentType("case", {
       filters: { "settings.seo.slug": slug },
@@ -317,9 +329,7 @@ export async function getCase(
     });
     const doc = res?.data?.[0] as CmsDocument | undefined;
     if (!doc) return null;
-    const seo = (doc.settings as { seo?: { title?: string; description?: string; canonical?: string } } | undefined)
-      ?.seo;
-    return { content: caseContentFromDoc(doc), seo };
+    return { content: caseContentFromDoc(doc), seo: docSeo(doc) };
   } catch (error) {
     logCmsError(`getCase("${slug}")`, error);
     return null;
@@ -329,7 +339,6 @@ export async function getCase(
 /** Resumo (card) de TODOS os cases publicados (ordem do CMS). */
 export async function getAllCases(): Promise<CaseSummary[]> {
   const docs = await getAllContent("case");
-  console.log("casese ", docs)
   return docs.map(caseSummaryFromDoc).filter((c) => Boolean(c.slug));
 }
 
