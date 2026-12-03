@@ -67,14 +67,6 @@ export default async function LocaleLayout({
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: jsonLdString([organizationJsonLd(), websiteJsonLd(locale)]) }}
         />
-        {/* Desliga a restauração automática de scroll do navegador (reload/voltar
-            "lembra" a posição por padrão) e força o topo em todo carregamento. */}
-        <script
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{
-            __html: `if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; } window.scrollTo(0, 0);`,
-          }}
-        />
       </head>
       {/* Inter aplicada diretamente no body; os filhos herdam. */}
       <body className={inter.className}>
