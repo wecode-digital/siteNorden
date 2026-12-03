@@ -34,6 +34,10 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/favicon-192.png", sizes: "192x192" }],
   },
+  // Google Search Console — gera <meta name="google-site-verification" ...>.
+  verification: {
+    google: "9fPa8uXv9pfAlQXt-Md2iUfZV5e71Tetk8TIV1gBcG8",
+  },
 };
 
 /** Pré-renderiza as 3 variantes de idioma — combinado automaticamente pelo
