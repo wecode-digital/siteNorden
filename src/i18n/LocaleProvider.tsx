@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
 import { LOCALE_COOKIE, type Locale } from "./config";
 import { swapLocaleInPath } from "./routing";
 import { t as translate, type LocalizedText } from "./text";
@@ -34,13 +34,9 @@ export function LocaleProvider({
   const router = useRouter();
   const pathname = usePathname();
 
-  useEffect(() => {
-    document.documentElement.lang = initialLocale;
-  }, [initialLocale]);
-
   const setLocale = useCallback(
     (next: Locale) => {
-      document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+      saveLocalePreference(next);
       router.push(swapLocaleInPath(pathname, next));
     },
     [pathname, router]
@@ -52,6 +48,11 @@ export function LocaleProvider({
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+
+/** Salva a preferência de idioma (cookie lido pelo middleware em visitas sem prefixo). */
+export function saveLocalePreference(next: Locale): void {
+  document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
 }
 
 export function useLocale(): LocaleContextValue {

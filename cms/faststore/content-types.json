@@ -74,6 +74,44 @@
                 }
               }
             }
+          },
+          {
+            "name": "seoTranslations",
+            "schema": {
+              "title": "SEO (traduções)",
+              "description": "Título e descrição da página em inglês e espanhol. Vazio = usa o SEO padrão (português). Não inclua \"| Norden\" no título: o site já acrescenta.",
+              "type": "object",
+              "properties": {
+                "en": {
+                  "title": "English",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
+                },
+                "es": {
+                  "title": "Español",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         ]
       }
@@ -238,6 +276,44 @@
                 }
               }
             }
+          },
+          {
+            "name": "seoTranslations",
+            "schema": {
+              "title": "SEO (traduções)",
+              "description": "Título e descrição da página em inglês e espanhol. Vazio = usa o SEO padrão (português). Não inclua \"| Norden\" no título: o site já acrescenta.",
+              "type": "object",
+              "properties": {
+                "en": {
+                  "title": "English",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
+                },
+                "es": {
+                  "title": "Español",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         ]
       }
@@ -311,6 +387,44 @@
                 }
               }
             }
+          },
+          {
+            "name": "seoTranslations",
+            "schema": {
+              "title": "SEO (traduções)",
+              "description": "Título e descrição da página em inglês e espanhol. Vazio = usa o SEO padrão (português). Não inclua \"| Norden\" no título: o site já acrescenta.",
+              "type": "object",
+              "properties": {
+                "en": {
+                  "title": "English",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
+                },
+                "es": {
+                  "title": "Español",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         ]
       }
@@ -359,6 +473,44 @@
                 "canonical": {
                   "title": "Canonical url for the page",
                   "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "seoTranslations",
+            "schema": {
+              "title": "SEO (traduções)",
+              "description": "Título e descrição da página em inglês e espanhol. Vazio = usa o SEO padrão (português). Não inclua \"| Norden\" no título: o site já acrescenta.",
+              "type": "object",
+              "properties": {
+                "en": {
+                  "title": "English",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
+                },
+                "es": {
+                  "title": "Español",
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "title": "Título (title)",
+                      "type": "string"
+                    },
+                    "description": {
+                      "title": "Descrição (meta description)",
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { getAllCases, getCase } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata, jsonLdString, resolveSeoText } from "@/lib/seo";
+import { t } from "@/i18n/text";
 import CaseDetail from "@/sections/Cases/CaseDetail";
 import CasesShowcase from "@/sections/Cases/CasesShowcase";
 
@@ -31,18 +32,19 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, slug } = await params;
   const path = `/cases/${slug}`;
   const found = await getCase(path);
-  if (!found?.seo) return {};
+  if (!found) return {};
+  const { title, description } = resolveSeoText(found.seo, locale);
   return buildMetadata({
-    title: found.seo.title,
-    description: found.seo.description,
-    path: `/${locale}${path}`,
-    canonical: found.seo.canonical,
+    title,
+    description,
+    locale,
+    path,
     image: found.content.gallery?.find((g) => g?.image)?.image,
   });
 }
 
 export default async function CasePage({ params }: Params) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const path = `/cases/${slug}`;
   const found = await getCase(path);
   if (!found) notFound();
@@ -50,8 +52,19 @@ export default async function CasePage({ params }: Params) {
   // "Cases similares": os demais cases publicados (exclui o atual).
   const similar = (await getAllCases()).filter((c) => c.slug !== path).slice(0, 3);
 
+  const caseName = found.content.client || t(found.content.title, locale) || slug;
+  const breadcrumb = breadcrumbJsonLd(
+    [
+      { name: "Norden", path: "/" },
+      { name: locale === "es" ? "Casos" : "Cases", path: "/cases" },
+      { name: caseName, path },
+    ],
+    locale
+  );
+
   return (
     <main style={{ paddingTop: "var(--norden-header-height)" }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumb) }} />
       <CaseDetail content={found.content} />
       {similar.length > 0 && (
         <CasesShowcase title={SIMILAR_TITLE} cases={similar} showMore moreUrl="/cases" featured={false} />

@@ -4,8 +4,9 @@ import AnimatedText from "@/components/AnimatedText/AnimatedText";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./Certifications.module.scss";
 import type { CertificationsProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
-export function Certifications({ title, description, cards = [] }: CertificationsProps) {
+export function Certifications({ titleAs = "h2", title, description, cards = [] }: CertificationsProps & TitleLevelProps) {
   if (!title && cards.length === 0) return null;
 
   return (
@@ -13,7 +14,7 @@ export function Certifications({ title, description, cards = [] }: Certification
       {(title || description) && (
         <div className={styles.head}>
           {title && (
-            <AnimatedText as="h2" className={`${styles.title} ${rethinkSans.className}`} value={title} />
+            <AnimatedText as={titleAs} className={`${styles.title} ${rethinkSans.className}`} value={title} />
           )}
           {description && (
             <p className={styles.description}>

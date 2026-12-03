@@ -7,6 +7,8 @@ import { rethinkSans } from "@/lib/fonts";
 import { hasLocale, type LocalizedText } from "@/i18n/text";
 import styles from "./Footer.module.scss";
 import type { FooterFormData } from "./types";
+import { pushDataLayerEvent } from "@/lib/analytics";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const DEFAULTS = {
   title: { pt: "Contato", en: "Contact", es: "Contacto" },
@@ -101,7 +103,10 @@ function validateField(field: FieldName, value: string): LocalizedText | null {
   return null;
 }
 
-export function NewsletterForm({ form }: { form?: FooterFormData }) {
+export function NewsletterForm({
+  form,
+  titleAs = "h2",
+}: { form?: FooterFormData } & TitleLevelProps) {
   const { t, locale } = useLocale();
   const [values, setValues] = useState(EMPTY);
   const [attempted, setAttempted] = useState(false);
@@ -137,6 +142,7 @@ export function NewsletterForm({ form }: { form?: FooterFormData }) {
         body: JSON.stringify(values),
       });
       if (!res.ok) throw new Error("submit failed");
+      pushDataLayerEvent({ event: "generate_lead", form_name: "contato" });
       setStatus("success");
       setValues(EMPTY); // limpa os campos
       setAttempted(false);
@@ -184,7 +190,7 @@ export function NewsletterForm({ form }: { form?: FooterFormData }) {
     <form id="contato" className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.formIntro}>
         <AnimatedText
-          as="h3"
+          as={titleAs}
           className={`${styles.formTitle} ${rethinkSans.className}`}
           value={hasLocale(form?.title, locale) ? form?.title : DEFAULTS.title}
         />

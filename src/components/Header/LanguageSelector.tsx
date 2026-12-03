@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import AnimatedText from "@/components/AnimatedText/AnimatedText";
-import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
-import { useLocale } from "@/i18n/LocaleProvider";
+import { HREFLANG, LOCALES, LOCALE_LABELS } from "@/i18n/config";
+import { saveLocalePreference, useLocale } from "@/i18n/LocaleProvider";
+import { swapLocaleInPath } from "@/i18n/routing";
 import styles from "./Header.module.scss";
 import { GlobeIcon } from "./icons";
 
@@ -18,12 +21,16 @@ interface LanguageSelectorProps {
  * Seletor de idioma. Exibe o idioma ativo; ao clicar, abre a lista PT/EN/ES
  * (com animação de abre/fecha). A opção ativa é destacada com underline.
  * Mesma lógica em qualquer lugar; só a orientação/estilo mudam via props.
+ *
+ * As opções são links reais (`<a href="/en/...">`), não botões: assim o Google
+ * descobre e rastreia as versões em outros idiomas a partir de qualquer página.
  */
 export function LanguageSelector({
   orientation = "vertical",
   className,
 }: LanguageSelectorProps) {
-  const { locale, setLocale } = useLocale();
+  const { locale } = useLocale();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -43,7 +50,7 @@ export function LanguageSelector({
         type="button"
         className={styles.langButton}
         onClick={() => setOpen((o) => !o)}
-        aria-haspopup="listbox"
+        aria-haspopup="true"
         aria-expanded={open}
         aria-label="Selecionar idioma"
       >
@@ -58,22 +65,22 @@ export function LanguageSelector({
           orientation === "horizontal" ? styles.langMenuHorizontal : "",
           open ? styles.langMenuOpen : "",
         ].join(" ")}
-        role="listbox"
       >
         {LOCALES.map((option) => (
           <li key={option}>
-            <button
-              type="button"
-              role="option"
-              aria-selected={option === locale}
+            <Link
+              href={swapLocaleInPath(pathname, option)}
+              hrefLang={HREFLANG[option]}
+              lang={HREFLANG[option]}
+              aria-current={option === locale ? "true" : undefined}
               className={`${styles.langOption} ${option === locale ? styles.langOptionActive : ""}`}
               onClick={() => {
-                setLocale(option);
+                saveLocalePreference(option);
                 setOpen(false);
               }}
             >
               {LOCALE_LABELS[option]}
-            </button>
+            </Link>
           </li>
         ))}
       </ul>

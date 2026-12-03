@@ -6,8 +6,10 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALES } from "@/i18n/config"
  * exceção, nem para o padrão. Quem chega sem prefixo é redirecionado pro
  * idioma decidido por `?lang=` > cookie salvo > padrão (pt).
  *
- * Redirect temporário (307) enquanto validamos o comportamento — trocar para
- * permanente só depois de confirmado, já que 301 fica bem cacheado no navegador.
+ * Redirect permanente (308): o Google consolida os sinais (links, histórico)
+ * na URL com idioma. Com 307 ele mantinha `/` e `/clientes` como canônicas.
+ * O idioma escolhido por cookie/`?lang=` só vale para visitantes; o Googlebot
+ * não manda cookie e sempre vai para /pt.
  */
 export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -15,6 +17,14 @@ export function middleware(request: NextRequest) {
   const firstSegment = pathname.split("/")[1];
   if ((LOCALES as readonly string[]).includes(firstSegment)) {
     return NextResponse.next();
+  }
+
+  // Idioma em maiúsculas (/PT/sobre) → minúsculas (/pt/sobre), em vez de virar /pt/PT/sobre (404).
+  const lowered = firstSegment.toLowerCase();
+  if (isLocale(lowered)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${lowered}${pathname.slice(firstSegment.length + 1)}`;
+    return NextResponse.redirect(url, 308);
   }
 
   const fromQuery = searchParams.get("lang");
@@ -25,7 +35,7 @@ export function middleware(request: NextRequest) {
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   url.searchParams.delete("lang");
 
-  return NextResponse.redirect(url);
+  return NextResponse.redirect(url, 308);
 }
 
 export const config = {

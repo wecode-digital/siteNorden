@@ -13,14 +13,21 @@ export const revalidate = false;
 
 const TITLE = { pt: "Nossos Cases", en: "Our Cases", es: "Nuestros Casos" };
 
+const DESCRIPTION = {
+  pt: "Cases de sucesso de e-commerce da Norden: resultados reais de estratégia, implantação e growth.",
+  en: "Norden's e-commerce success stories: real results in strategy, implementation and growth.",
+  es: "Casos de éxito de e-commerce de Norden: resultados reales en estrategia, implementación y growth.",
+};
+
 type Params = { params: Promise<{ locale: Locale }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
   return buildMetadata({
-    title: "Cases",
-    description: "Cases de sucesso de e-commerce da Norden: resultados reais de estratégia, implantação e growth.",
-    path: `/${locale}/cases`,
+    title: TITLE[locale],
+    description: DESCRIPTION[locale],
+    locale,
+    path: "/cases",
   });
 }
 
@@ -29,7 +36,7 @@ export default async function CasesPage() {
 
   return (
     <main style={{ paddingTop: "var(--norden-header-height)" }}>
-      <CasesShowcase title={TITLE} cases={cases} showMore={false} featured={false} />
+      <CasesShowcase title={TITLE} cases={cases} showMore={false} featured={false} titleAs="h1" />
     </main>
   );
 }

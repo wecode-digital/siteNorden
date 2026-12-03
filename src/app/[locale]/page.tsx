@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/config";
 import { enrichSections, getHomeSections, getHomeSeo } from "@/lib/cms";
-import { buildMetadata, SITE_URL } from "@/lib/seo";
+import { buildMetadata, resolveSeoText, SITE_URL } from "@/lib/seo";
 import { SectionsRenderer } from "@/sections/SectionsRenderer";
 
 /**
@@ -19,12 +19,12 @@ const HOME_OG_IMAGE = `${SITE_URL}/og-home.png`;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
-  const seo = await getHomeSeo();
+  const { title, description } = resolveSeoText(await getHomeSeo(), locale);
   return buildMetadata({
-    title: seo?.title || "Norden",
-    description: seo?.description,
-    path: `/${locale}`,
-    canonical: seo?.canonical,
+    title: title || "Norden",
+    description,
+    locale,
+    path: "/",
     image: HOME_OG_IMAGE,
   });
 }

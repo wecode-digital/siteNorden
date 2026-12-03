@@ -5,8 +5,9 @@ import { useLocale } from "@/i18n/LocaleProvider";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./Atuacao.module.scss";
 import type { AtuacaoProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
-export function Atuacao({ title, description, image, imageDesktop }: AtuacaoProps) {
+export function Atuacao({ titleAs = "h2", title, description, image, imageDesktop }: AtuacaoProps & TitleLevelProps) {
   const { t } = useLocale();
 
   const mobileSrc = t(image) || t(imageDesktop);
@@ -20,7 +21,7 @@ export function Atuacao({ title, description, image, imageDesktop }: AtuacaoProp
       {(title || description) && (
         <div className={styles.text}>
           {title && (
-            <AnimatedText as="h2" className={`${styles.title} ${rethinkSans.className}`} value={title} />
+            <AnimatedText as={titleAs} className={`${styles.title} ${rethinkSans.className}`} value={title} />
           )}
           {description && (
             <p className={styles.description}>

@@ -7,12 +7,13 @@ import { draftToHtml } from "@/lib/draftToHtml";
 import styles from "./Methodology.module.scss";
 import type { MethodologyProps } from "./types";
 import { rethinkSans } from "@/lib/fonts";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function Methodology({ quote, listTitle, items = [] }: MethodologyProps) {
+export function Methodology({ quote, listTitle, items = [], titleAs: TitleTag = "h2" }: MethodologyProps & TitleLevelProps) {
   const { t } = useLocale();
   const [active, setActive] = useState(0);
   const [engaged, setEngaged] = useState(false);
@@ -135,9 +136,9 @@ export function Methodology({ quote, listTitle, items = [] }: MethodologyProps) 
       {(listTitle || items.length > 0) && (
         <div className={styles.listBlock}>
           {listTitle && (
-            <h2 className={`${styles.listTitle} ${rethinkSans.className}`}>
+            <TitleTag className={`${styles.listTitle} ${rethinkSans.className}`}>
               {t(listTitle)}
-            </h2>
+            </TitleTag>
           )}
           <ul className={styles.list} ref={listRef}>
             {items.map((item, i) => (

@@ -6,6 +6,7 @@ import { useCarousel } from "@/components/Carousel/useCarousel";
 import { rethinkSans } from "@/lib/fonts";
 import styles from "./Solutions.module.scss";
 import type { SolutionCard, SolutionsProps } from "./types";
+import type { TitleLevelProps } from "@/sections/titleLevel";
 
 const badge = (n: number) => `[${String(n).padStart(2, "0")}]`;
 const CARDS_PER_PAGE_DESKTOP = 4;
@@ -34,14 +35,14 @@ function SolutionsCarousel({ cards }: { cards: SolutionCard[] }) {
   );
 }
 
-export function Solutions({ title, description, categories = [] }: SolutionsProps) {
+export function Solutions({ titleAs = "h2", title, description, categories = [] }: SolutionsProps & TitleLevelProps) {
   if (!title && categories.length === 0) return null;
 
   return (
     <section className={styles.solutions}>
       <div className={styles.head}>
         {title && (
-          <AnimatedText as="h2" className={`${styles.title} ${rethinkSans.className}`} value={title} />
+          <AnimatedText as={titleAs} className={`${styles.title} ${rethinkSans.className}`} value={title} />
         )}
         {description && (
           <p className={styles.description}>
